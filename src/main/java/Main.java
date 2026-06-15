@@ -1,16 +1,21 @@
 
-import  java.util.Scanner;
+import java.util.Scanner;
+
 public class Main {
+
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
-        while(true){
+        while (true) {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
             String s = sc.next();
-            if(s.equals("exit")){
+            if (s.equals("exit")) {
                 System.exit(0);
             }
-            System.out.println(s+": command not found");
+
+                System.out.println(s.substring(5));
+
+            
         }
     }
 }
