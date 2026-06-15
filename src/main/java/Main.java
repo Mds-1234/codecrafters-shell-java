@@ -8,8 +8,10 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
-            String s = sc.next();
-            System.out.println(s.substring(5));
+            String s = sc.nextLine();
+            if (s.startsWith("echo ")) {
+                System.out.println(s.substring(5));
+            }
         }
     }
 }
