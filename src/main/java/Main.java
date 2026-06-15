@@ -12,6 +12,10 @@ public class Main {
             if(s.equals("exit")){
                 System.exit(0);
             }
+            if (s.length() >= 4 && s.substring(0,4).equals("type")){
+                System.out.println(s.substring(5));
+                continue;
+            }
             if (s.length() >= 4 && s.substring(0,4).equals("type") && s.substring(5).equals("echo") || s.substring(5).equals("exit") || s.substring(5).equals("type")) {
                 System.out.println(s.substring(5)+" is a shell builtin");
                 continue;
