@@ -9,13 +9,7 @@ public class Main {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
             String s = sc.next();
-            if (s.equals("exit")) {
-                System.exit(0);
-            }
-
-            if (s.startsWith("echo ")) {
-                System.out.println(s.substring(5));
-            }
+            System.out.println(s.substring(5));
         }
     }
 }
