@@ -12,7 +12,7 @@ public class Main {
             if(s.equals("exit")){
                 System.exit(0);
             }
-            if (s.length() >= 4 && s.substring(0,4).equals("type")){
+            if (s.length() >= 4 && s.substring(0,4).equals("echo")){
                 System.out.println(s.substring(5));
                 continue;
             }
