@@ -13,9 +13,9 @@ public class Main {
                 System.exit(0);
             }
 
+            if (s.startsWith("echo ")) {
                 System.out.println(s.substring(5));
-
-            
+            }
         }
     }
 }
