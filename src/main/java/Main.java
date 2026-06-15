@@ -9,9 +9,14 @@ public class Main {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
             String s = sc.nextLine();
+            if(s.equals("exit")){
+                System.exit(0);
+            }
             if (s.startsWith("echo ")) {
                 System.out.println(s.substring(5));
+                continue;
             }
+            System.out.println(s+": command not found");
         }
     }
 }
