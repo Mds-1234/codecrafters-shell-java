@@ -7,7 +7,7 @@ public class Main {
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
             String s = sc.next();
-            System.out.print(s+": command not found");
+            System.out.println(s+": command not found");
         }
     }
 }
