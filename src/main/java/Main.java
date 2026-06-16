@@ -1,6 +1,9 @@
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
+
 public class Main {
 
     public static void main(String[] args) throws Exception {
@@ -12,11 +15,11 @@ public class Main {
             if (s.equals("exit")) {
                 System.exit(0);
             }
-            if (s.length() >= 4 && s.substring(0, 4).equals("echo")) {
+            if (s.startsWith("echo")) {
                 System.out.println(s.substring(5));
                 continue;
             }
-            if (s.length() >= 4 && s.substring(0, 4).equals("type")) {
+            if (s.startsWith("type")) {
                 String cmd = s.substring(5);
 
                 if (cmd.equals("echo")
@@ -25,21 +28,31 @@ public class Main {
 
                     System.out.println(cmd + " is a shell builtin");
                 } else {
-                    String[] paths = System.getenv("PATH").split(":");
-                    boolean found = false;
+                    String[] parts = s.split(" ");
+                    String executablePath = null;
 
-                    for (String path : paths) {
-                        File file = new File(path, cmd);
+                    for (String path : System.getenv("PATH").split(":")) {
+                        File file = new File(path, parts[0]);
 
                         if (file.exists() && file.canExecute()) {
-                            System.out.println(cmd + " is " + file.getAbsolutePath());
-                            found = true;
+                            executablePath = file.getAbsolutePath();
                             break;
                         }
                     }
 
-                    if (!found) {
-                        System.out.println(cmd + ": not found");
+                    if (executablePath != null) {
+                        List<String> command = new ArrayList<>();
+                        command.add(executablePath);
+
+                        for (int i = 1; i < parts.length; i++) {
+                            command.add(parts[i]);
+                        }
+
+                        ProcessBuilder pb = new ProcessBuilder(command);
+                        pb.inheritIO();
+                        pb.start().waitFor();
+                    } else {
+                        System.out.println(parts[0] + ": not found");
                     }
                 }
 
