@@ -1,6 +1,7 @@
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
@@ -61,14 +62,17 @@ public class Main {
 
             if (executableFile != null) {
                 List<String> commandArgs = new ArrayList<>();
-                commandArgs.add("./" + commandName); 
+                commandArgs.add(commandName); 
 
                 for (int i = 1; i < parts.length; i++) {
                     commandArgs.add(parts[i]);
                 }
 
                 ProcessBuilder pb = new ProcessBuilder(commandArgs);
-                pb.directory(executableFile.getParentFile());
+                
+                Map<String, String> env = pb.environment();
+                env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
+                
                 pb.inheritIO();
                 Process process = pb.start();
                 process.waitFor();
