@@ -50,24 +50,25 @@ public class Main {
                 continue;
             }
 
-            String executablePath = null;
+            File executableFile = null;
             for (String path : pathDirs) {
                 File file = new File(path, commandName);
                 if (file.exists() && file.canExecute()) {
-                    executablePath = file.getAbsolutePath();
+                    executableFile = file;
                     break;
                 }
             }
 
-            if (executablePath != null) {
+            if (executableFile != null) {
                 List<String> commandArgs = new ArrayList<>();
-                commandArgs.add(executablePath); 
+                commandArgs.add("./" + commandName); 
 
                 for (int i = 1; i < parts.length; i++) {
                     commandArgs.add(parts[i]);
                 }
 
                 ProcessBuilder pb = new ProcessBuilder(commandArgs);
+                pb.directory(executableFile.getParentFile());
                 pb.inheritIO();
                 Process process = pb.start();
                 process.waitFor();
