@@ -23,7 +23,6 @@ public class Main {
     }
 
     private static List<Job> backgroundJobs = new ArrayList<>();
-    private static int nextJobId = 1;
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -231,7 +230,17 @@ public class Main {
 
                     Process process = pb.start();
                     if (isBackground) {
-                        int jobId = nextJobId++;
+                        int jobId = 1;
+                        if (!backgroundJobs.isEmpty()) {
+                            int maxId = 0;
+                            for (Job j : backgroundJobs) {
+                                if (j.id > maxId) {
+                                    maxId = j.id;
+                                }
+                            }
+                            jobId = maxId + 1;
+                        }
+                        
                         System.out.println("[" + jobId + "] " + process.pid());
                         
                         StringBuilder cmdBuilder = new StringBuilder();
