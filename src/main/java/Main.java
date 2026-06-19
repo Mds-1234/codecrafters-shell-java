@@ -2,6 +2,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -10,13 +11,13 @@ public class Main {
 
     static class Job {
         int id;
-        long pid;
+        Process process;
         String command;
         String status;
 
-        Job(int id, long pid, String command, String status) {
+        Job(int id, Process process, String command, String status) {
             this.id = id;
-            this.pid = pid;
+            this.process = process;
             this.command = command;
             this.status = status;
         }
@@ -168,16 +169,30 @@ public class Main {
                 }
             } else if (commandName.equals("jobs")) {
                 int totalJobs = backgroundJobs.size();
-                for (int i = 0; i < totalJobs; i++) {
-                    Job job = backgroundJobs.get(i);
+                Iterator<Job> iterator = backgroundJobs.iterator();
+                int idx = 0;
+                
+                while (iterator.hasNext()) {
+                    Job job = iterator.next();
+                    if (!job.process.isAlive()) {
+                        job.status = "Done";
+                    }
+
                     String marker = " ";
-                    if (i == totalJobs - 1) {
+                    if (idx == totalJobs - 1) {
                         marker = "+";
-                    } else if (i == totalJobs - 2) {
+                    } else if (idx == totalJobs - 2) {
                         marker = "-";
                     }
+
                     String paddedStatus = String.format("%-24s", job.status);
-                    System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
+                    if (job.status.equals("Done")) {
+                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command);
+                        iterator.remove();
+                    } else {
+                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
+                    }
+                    idx++;
                 }
             } else {
                 File executableFile = null;
@@ -223,7 +238,7 @@ public class Main {
                         for (int i = 0; i < commandArgs.size(); i++) {
                             cmdBuilder.append(commandArgs.get(i)).append(i < commandArgs.size() - 1 ? " " : "");
                         }
-                        backgroundJobs.add(new Job(jobId, process.pid(), cmdBuilder.toString(), "Running"));
+                        backgroundJobs.add(new Job(jobId, process, cmdBuilder.toString(), "Running"));
                     } else {
                         process.waitFor();
                     }
