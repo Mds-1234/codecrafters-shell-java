@@ -268,6 +268,9 @@ public class Main {
             for (int i = 0; i < parsedCmds.size(); i++) {
                 ProcessBuilder pb = new ProcessBuilder(parsedCmds.get(i));
                 pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                if (i == parsedCmds.size() - 1) {
+                    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                }
                 builders.add(pb);
             }
             List<Process> processes = ProcessBuilder.startPipeline(builders);
