@@ -13,6 +13,7 @@ public class Main {
 
         while (true) {
             System.out.print("$ ");
+            System.out.flush();
             String input = sc.nextLine().trim();
             if (input.isEmpty()) {
                 continue;
