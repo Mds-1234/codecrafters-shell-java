@@ -100,7 +100,7 @@ public class Main {
             } else if (commandName.equals("type")) {
                 if (commandArgs.size() >= 2) {
                     String cmd = commandArgs.get(1);
-                    if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")) {
+                    if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd") || cmd.equals("jobs")) {
                         System.out.println(cmd + " is a shell builtin");
                     } else {
                         String foundPath = null;
@@ -139,6 +139,8 @@ public class Main {
                         System.err.println("cd: " + path + ": No such file or directory");
                     }
                 }
+            } else if (commandName.equals("jobs")) {
+                
             } else {
                 File executableFile = null;
                 for (String path : pathDirs) {
