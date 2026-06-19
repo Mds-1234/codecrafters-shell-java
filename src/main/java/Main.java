@@ -42,7 +42,7 @@ public class Main {
         while (true) {
             reapCompletedJobs();
 
-            System.print("$ ");
+            System.out.print("$ ");
             System.out.flush();
 
             if (!sc.hasNextLine()) {
