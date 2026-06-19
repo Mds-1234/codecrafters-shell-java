@@ -33,6 +33,8 @@ public class Main {
         PrintStream originalErr = System.err;
 
         while (true) {
+            reapCompletedJobs();
+
             System.out.print("$ ");
             System.out.flush();
             
@@ -167,15 +169,8 @@ public class Main {
                     }
                 }
             } else if (commandName.equals("jobs")) {
-                for (Job job : backgroundJobs) {
-                    if (!job.process.isAlive()) {
-                        job.status = "Done";
-                    }
-                }
-
+                reapCompletedJobs();
                 int totalJobs = backgroundJobs.size();
-                List<Job> remainingJobs = new ArrayList<>();
-                
                 for (int i = 0; i < totalJobs; i++) {
                     Job job = backgroundJobs.get(i);
                     String marker = " ";
@@ -184,16 +179,9 @@ public class Main {
                     } else if (i == totalJobs - 2) {
                         marker = "-";
                     }
-
                     String paddedStatus = String.format("%-24s", job.status);
-                    if (job.status.equals("Done")) {
-                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command);
-                    } else {
-                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
-                        remainingJobs.add(job);
-                    }
+                    System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
                 }
-                backgroundJobs = remainingJobs;
             } else {
                 File executableFile = null;
                 for (String path : pathDirs) {
@@ -249,6 +237,28 @@ public class Main {
 
             resetStreams(originalOut, originalErr);
         }
+    }
+
+    private static void reapCompletedJobs() {
+        int totalJobs = backgroundJobs.size();
+        List<Job> remainingJobs = new ArrayList<>();
+        
+        for (int i = 0; i < totalJobs; i++) {
+            Job job = backgroundJobs.get(i);
+            if (!job.process.isAlive()) {
+                String marker = " ";
+                if (i == totalJobs - 1) {
+                    marker = "+";
+                } else if (i == totalJobs - 2) {
+                    marker = "-";
+                }
+                String paddedStatus = String.format("%-24s", "Done");
+                System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command);
+            } else {
+                remainingJobs.add(job);
+            }
+        }
+        backgroundJobs = remainingJobs;
     }
 
     private static void resetStreams(PrintStream originalOut, PrintStream originalErr) {
