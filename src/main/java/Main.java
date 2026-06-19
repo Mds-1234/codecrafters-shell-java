@@ -2,7 +2,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -168,32 +167,33 @@ public class Main {
                     }
                 }
             } else if (commandName.equals("jobs")) {
-                int totalJobs = backgroundJobs.size();
-                Iterator<Job> iterator = backgroundJobs.iterator();
-                int idx = 0;
-                
-                while (iterator.hasNext()) {
-                    Job job = iterator.next();
+                for (Job job : backgroundJobs) {
                     if (!job.process.isAlive()) {
                         job.status = "Done";
                     }
+                }
 
+                int totalJobs = backgroundJobs.size();
+                List<Job> remainingJobs = new ArrayList<>();
+                
+                for (int i = 0; i < totalJobs; i++) {
+                    Job job = backgroundJobs.get(i);
                     String marker = " ";
-                    if (idx == totalJobs - 1) {
+                    if (i == totalJobs - 1) {
                         marker = "+";
-                    } else if (idx == totalJobs - 2) {
+                    } else if (i == totalJobs - 2) {
                         marker = "-";
                     }
 
                     String paddedStatus = String.format("%-24s", job.status);
                     if (job.status.equals("Done")) {
                         System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command);
-                        iterator.remove();
                     } else {
                         System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
+                        remainingJobs.add(job);
                     }
-                    idx++;
                 }
+                backgroundJobs = remainingJobs;
             } else {
                 File executableFile = null;
                 for (String path : pathDirs) {
