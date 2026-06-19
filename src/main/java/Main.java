@@ -8,6 +8,23 @@ import java.util.Scanner;
 
 public class Main {
 
+    static class Job {
+        int id;
+        long pid;
+        String command;
+        String status;
+
+        Job(int id, long pid, String command, String status) {
+            this.id = id;
+            this.pid = pid;
+            this.command = command;
+            this.status = status;
+        }
+    }
+
+    private static List<Job> backgroundJobs = new ArrayList<>();
+    private static int nextJobId = 1;
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String[] pathDirs = System.getenv("PATH").split(":");
@@ -150,7 +167,10 @@ public class Main {
                     }
                 }
             } else if (commandName.equals("jobs")) {
-                
+                for (Job job : backgroundJobs) {
+                    String paddedStatus = String.format("%-24s", job.status);
+                    System.out.println("[" + job.id + "] +  " + paddedStatus + job.command + " &");
+                }
             } else {
                 File executableFile = null;
                 for (String path : pathDirs) {
@@ -188,7 +208,14 @@ public class Main {
 
                     Process process = pb.start();
                     if (isBackground) {
-                        System.out.println("[1] " + process.pid());
+                        int jobId = nextJobId++;
+                        System.out.println("[" + jobId + "] " + process.pid());
+                        
+                        StringBuilder cmdBuilder = new StringBuilder();
+                        for (int i = 0; i < commandArgs.size(); i++) {
+                            cmdBuilder.append(commandArgs.get(i)).append(i < commandArgs.size() - 1 ? " " : "");
+                        }
+                        backgroundJobs.add(new Job(jobId, process.pid(), cmdBuilder.toString(), "Running"));
                     } else {
                         process.waitFor();
                     }
