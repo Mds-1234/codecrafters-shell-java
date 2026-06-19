@@ -235,12 +235,25 @@ public class Main {
                 }
             }
         } else if (commandName.equals("jobs")) {
+            for (Job job : backgroundJobs) {
+                if (!job.process.isAlive()) {
+                    job.status = "Done";
+                }
+            }
             int totalJobs = backgroundJobs.size();
+            List<Job> remainingJobs = new ArrayList<>();
             for (int i = 0; i < totalJobs; i++) {
                 Job job = backgroundJobs.get(i);
                 String marker = (i == totalJobs - 1) ? "+" : (i == totalJobs - 2) ? "-" : " ";
-                System.out.println("[" + job.id + "] " + marker + "  " + String.format("%-24s", job.status) + job.command + (job.status.equals("Done") ? "" : " &"));
+                String paddedStatus = String.format("%-24s", job.status);
+                if (job.status.equals("Done")) {
+                    System.out.println("[" + job.id + "]" + marker + "  " + paddedStatus + job.command);
+                } else {
+                    System.out.println("[" + job.id + "]" + marker + "  " + paddedStatus + job.command + " &");
+                    remainingJobs.add(job);
+                }
             }
+            backgroundJobs = remainingJobs;
         }
     }
 
@@ -361,7 +374,7 @@ public class Main {
             Job job = backgroundJobs.get(i);
             if (!job.process.isAlive()) {
                 String marker = (i == totalJobs - 1) ? "+" : (i == totalJobs - 2) ? "-" : " ";
-                System.out.println("[" + job.id + "] " + marker + "  " + String.format("%-24s", "Done") + job.command);
+                System.out.println("[" + job.id + "]" + marker + "  " + String.format("%-24s", "Done") + job.command);
             } else {
                 remainingJobs.add(job);
             }
