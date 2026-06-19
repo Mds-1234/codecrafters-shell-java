@@ -1,7 +1,5 @@
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -283,20 +281,10 @@ public class Main {
         pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
         pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-        Process p1 = pb1.start();
-        Process p2 = pb2.start();
-
-        try (InputStream in = p1.getInputStream(); 
-             OutputStream out = p2.getOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                out.write(buffer, 0, read);
-            }
+        List<Process> processes = ProcessBuilder.startPipeline(List.of(pb1, pb2));
+        for (Process p : processes) {
+            p.waitFor();
         }
-
-        p1.waitFor();
-        p2.waitFor();
     }
 
     private static void reapCompletedJobs() {
