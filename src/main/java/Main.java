@@ -68,7 +68,15 @@ public class Main {
             if (commandName.equals("cd")) {
                 if (parts.length > 1) {
                     String path = parts[1];
-                    File targetDirectory = new File(System.getProperty("user.dir"), path);
+                    File targetDirectory;
+
+                    if (path.startsWith("/")) {
+                        targetDirectory = new File(path);
+                    } else if (path.equals("~")) {
+                        targetDirectory = new File(System.getenv("HOME"));
+                    } else {
+                        targetDirectory = new File(System.getProperty("user.dir"), path);
+                    }
 
                     if (targetDirectory.exists() && targetDirectory.isDirectory()) {
                         System.setProperty("user.dir", targetDirectory.getCanonicalPath());
