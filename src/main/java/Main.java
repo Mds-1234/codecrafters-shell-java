@@ -50,6 +50,9 @@ public class Main {
                 }
                 continue;
             }
+            if(commandName.equals("pwd")){
+                System.out.println(System.getProperty("user.dir"));
+            }
 
             File executableFile = null;
             for (String path : pathDirs) {
@@ -77,14 +80,10 @@ public class Main {
                 Process process = pb.start();
                 process.waitFor();
             } 
-            
-            if(commandName.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
-            }
-
-            else {
+            else{
                 System.out.println(commandName + ": command not found");
             }
         }
+        
     }
 }
