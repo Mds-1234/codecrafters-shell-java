@@ -1,3 +1,4 @@
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             System.out.flush();
-            
+
             if (!sc.hasNextLine()) {
                 break;
             }
@@ -26,7 +27,7 @@ public class Main {
             if (parts.isEmpty()) {
                 continue;
             }
-            
+
             String commandName = parts.get(0);
 
             if (commandName.equals("exit")) {
@@ -69,7 +70,7 @@ public class Main {
                 }
                 continue;
             }
-            
+
             if (commandName.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
                 continue;
@@ -146,7 +147,13 @@ public class Main {
                     currentToken.append(c);
                 }
             } else {
-                if (c == '\'') {
+                if (c == '\\') {
+                    if (i + 1 < input.length()) {
+                        i++; 
+                        currentToken.append(input.charAt(i));
+                        hasContent = true;
+                    }
+                } else if (c == '\'') {
                     inSingleQuotes = true;
                     hasContent = true;
                 } else if (c == '"') {
