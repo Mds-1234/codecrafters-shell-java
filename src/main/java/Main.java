@@ -1,4 +1,6 @@
+
 import java.io.File;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,10 +12,12 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String[] pathDirs = System.getenv("PATH").split(":");
 
+        PrintStream originalOut = System.out;
+
         while (true) {
             System.out.print("$ ");
             System.out.flush();
-            
+
             if (!sc.hasNextLine()) {
                 break;
             }
@@ -26,8 +30,34 @@ public class Main {
             if (parts.isEmpty()) {
                 continue;
             }
-            
-            String commandName = parts.get(0);
+
+            int redirectIndex = -1;
+            for (int i = 0; i < parts.size(); i++) {
+                if (parts.get(i).equals(">") || parts.get(i).equals("1>")) {
+                    redirectIndex = i;
+                    break;
+                }
+            }
+
+            File outputFile = null;
+            List<String> commandArgs = parts;
+
+            if (redirectIndex != -1 && redirectIndex + 1 < parts.size()) {
+                String outputPath = parts.get(redirectIndex + 1);
+                outputFile = new File(outputPath);
+                commandArgs = parts.subList(0, redirectIndex);
+            }
+
+            if (commandArgs.isEmpty()) {
+                continue;
+            }
+
+            String commandName = commandArgs.get(0);
+
+            if (outputFile != null) {
+                PrintStream fileOut = new PrintStream(outputFile);
+                System.setOut(fileOut);
+            }
 
             if (commandName.equals("exit")) {
                 System.exit(0);
@@ -35,21 +65,23 @@ public class Main {
 
             if (commandName.equals("echo")) {
                 StringBuilder sb = new StringBuilder();
-                for (int i = 1; i < parts.size(); i++) {
-                    sb.append(parts.get(i));
-                    if (i < parts.size() - 1) {
+                for (int i = 1; i < commandArgs.size(); i++) {
+                    sb.append(commandArgs.get(i));
+                    if (i < commandArgs.size() - 1) {
                         sb.append(" ");
                     }
                 }
                 System.out.println(sb.toString());
+                resetStdout(originalOut);
                 continue;
             }
 
             if (commandName.equals("type")) {
-                if (parts.size() < 2) {
+                if (commandArgs.size() < 2) {
+                    resetStdout(originalOut);
                     continue;
                 }
-                String cmd = parts.get(1);
+                String cmd = commandArgs.get(1);
                 if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")) {
                     System.out.println(cmd + " is a shell builtin");
                 } else {
@@ -67,17 +99,19 @@ public class Main {
                         System.out.println(cmd + " not found");
                     }
                 }
+                resetStdout(originalOut);
                 continue;
             }
-            
+
             if (commandName.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
+                resetStdout(originalOut);
                 continue;
             }
 
             if (commandName.equals("cd")) {
-                if (parts.size() > 1) {
-                    String path = parts.get(1);
+                if (commandArgs.size() > 1) {
+                    String path = commandArgs.get(1);
                     File targetDirectory;
 
                     if (path.startsWith("/")) {
@@ -94,8 +128,10 @@ public class Main {
                         System.out.println("cd: " + path + ": No such file or directory");
                     }
                 }
+                resetStdout(originalOut);
                 continue;
             }
+            resetStdout(originalOut);
 
             File executableFile = null;
             for (String path : pathDirs) {
@@ -107,17 +143,31 @@ public class Main {
             }
 
             if (executableFile != null) {
-                ProcessBuilder pb = new ProcessBuilder(parts);
+                ProcessBuilder pb = new ProcessBuilder(commandArgs);
 
                 Map<String, String> env = pb.environment();
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
 
-                pb.inheritIO();
+                if (outputFile != null) {
+                    pb.redirectOutput(outputFile);
+                    pb.redirectError(ProcessBuilder.Redirect.INHERIT); 
+                } else {
+                    pb.inheritIO();
+                }
+
                 Process process = pb.start();
                 process.waitFor();
             } else {
                 System.out.println(commandName + ": command not found");
             }
+        }
+    }
+
+    private static void resetStdout(PrintStream originalOut) {
+        if (System.out != originalOut) {
+            System.out.flush();
+            System.out.close();
+            System.setOut(originalOut);
         }
     }
 
@@ -144,9 +194,9 @@ public class Main {
                         char next = input.charAt(i + 1);
                         if (next == '"' || next == '\\' || next == '$' || next == '`') {
                             currentToken.append(next);
-                            i++; 
+                            i++;
                         } else {
-                            currentToken.append(c); 
+                            currentToken.append(c);
                         }
                         hasContent = true;
                     } else {
@@ -162,7 +212,7 @@ public class Main {
             } else {
                 if (c == '\\') {
                     if (i + 1 < input.length()) {
-                        i++; 
+                        i++;
                         currentToken.append(input.charAt(i));
                         hasContent = true;
                     }
