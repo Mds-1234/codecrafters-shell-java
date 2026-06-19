@@ -169,8 +169,14 @@ public class Main {
                     }
                 }
             } else if (commandName.equals("jobs")) {
-                reapCompletedJobs();
+                for (Job job : backgroundJobs) {
+                    if (!job.process.isAlive()) {
+                        job.status = "Done";
+                    }
+                }
+
                 int totalJobs = backgroundJobs.size();
+                List<Job> remainingJobs = new ArrayList<>();
                 for (int i = 0; i < totalJobs; i++) {
                     Job job = backgroundJobs.get(i);
                     String marker = " ";
@@ -180,8 +186,14 @@ public class Main {
                         marker = "-";
                     }
                     String paddedStatus = String.format("%-24s", job.status);
-                    System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
+                    if (job.status.equals("Done")) {
+                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command);
+                    } else {
+                        System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
+                        remainingJobs.add(job);
+                    }
                 }
+                backgroundJobs = remainingJobs;
             } else {
                 File executableFile = null;
                 for (String path : pathDirs) {
@@ -242,7 +254,6 @@ public class Main {
     private static void reapCompletedJobs() {
         int totalJobs = backgroundJobs.size();
         List<Job> remainingJobs = new ArrayList<>();
-        
         for (int i = 0; i < totalJobs; i++) {
             Job job = backgroundJobs.get(i);
             if (!job.process.isAlive()) {
