@@ -1,4 +1,3 @@
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,12 +13,16 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             System.out.flush();
+            
+            if (!sc.hasNextLine()) {
+                break;
+            }
             String input = sc.nextLine().trim();
             if (input.isEmpty()) {
                 continue;
             }
 
-            String[] parts = input.split(" ");
+            String[] parts = input.split("\\s+");
             String commandName = parts[0];
 
             if (commandName.equals("exit")) {
@@ -27,7 +30,11 @@ public class Main {
             }
 
             if (commandName.equals("echo")) {
-                System.out.println(input.substring(5));
+                if (input.length() > 5) {
+                    System.out.println(input.substring(5));
+                } else {
+                    System.out.println();
+                }
                 continue;
             }
 
@@ -52,6 +59,7 @@ public class Main {
                 }
                 continue;
             }
+            
             if (commandName.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
                 continue;
@@ -100,6 +108,5 @@ public class Main {
                 System.out.println(commandName + ": command not found");
             }
         }
-
     }
 }
