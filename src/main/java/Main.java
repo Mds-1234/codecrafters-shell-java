@@ -1,4 +1,3 @@
-
 import java.io.File;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -11,13 +10,14 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String[] pathDirs = System.getenv("PATH").split(":");
-
+        
         PrintStream originalOut = System.out;
+        PrintStream originalErr = System.err;
 
         while (true) {
             System.out.print("$ ");
             System.out.flush();
-
+            
             if (!sc.hasNextLine()) {
                 break;
             }
@@ -32,9 +32,17 @@ public class Main {
             }
 
             int redirectIndex = -1;
+            boolean isStderrRedirection = false;
+
             for (int i = 0; i < parts.size(); i++) {
-                if (parts.get(i).equals(">") || parts.get(i).equals("1>")) {
+                String part = parts.get(i);
+                if (part.equals(">") || part.equals("1>")) {
                     redirectIndex = i;
+                    isStderrRedirection = false;
+                    break;
+                } else if (part.equals("2>")) {
+                    redirectIndex = i;
+                    isStderrRedirection = true;
                     break;
                 }
             }
@@ -55,8 +63,12 @@ public class Main {
             String commandName = commandArgs.get(0);
 
             if (outputFile != null) {
-                PrintStream fileOut = new PrintStream(outputFile);
-                System.setOut(fileOut);
+                PrintStream fileStream = new PrintStream(outputFile);
+                if (isStderrRedirection) {
+                    System.setErr(fileStream);
+                } else {
+                    System.setOut(fileStream);
+                }
             }
 
             if (commandName.equals("exit")) {
@@ -72,13 +84,13 @@ public class Main {
                     }
                 }
                 System.out.println(sb.toString());
-                resetStdout(originalOut);
+                resetStreams(originalOut, originalErr);
                 continue;
             }
 
             if (commandName.equals("type")) {
                 if (commandArgs.size() < 2) {
-                    resetStdout(originalOut);
+                    resetStreams(originalOut, originalErr);
                     continue;
                 }
                 String cmd = commandArgs.get(1);
@@ -96,16 +108,16 @@ public class Main {
                     if (foundPath != null) {
                         System.out.println(cmd + " is " + foundPath);
                     } else {
-                        System.out.println(cmd + " not found");
+                        System.err.println(cmd + " not found");
                     }
                 }
-                resetStdout(originalOut);
+                resetStreams(originalOut, originalErr);
                 continue;
             }
-
+            
             if (commandName.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
-                resetStdout(originalOut);
+                resetStreams(originalOut, originalErr);
                 continue;
             }
 
@@ -125,13 +137,14 @@ public class Main {
                     if (targetDirectory.exists() && targetDirectory.isDirectory()) {
                         System.setProperty("user.dir", targetDirectory.getCanonicalPath());
                     } else {
-                        System.out.println("cd: " + path + ": No such file or directory");
+                        System.err.println("cd: " + path + ": No such file or directory");
                     }
                 }
-                resetStdout(originalOut);
+                resetStreams(originalOut, originalErr);
                 continue;
             }
-            resetStdout(originalOut);
+
+            resetStreams(originalOut, originalErr);
 
             File executableFile = null;
             for (String path : pathDirs) {
@@ -149,8 +162,13 @@ public class Main {
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
 
                 if (outputFile != null) {
-                    pb.redirectOutput(outputFile);
-                    pb.redirectError(ProcessBuilder.Redirect.INHERIT); 
+                    if (isStderrRedirection) {
+                        pb.redirectError(outputFile);
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                    } else {
+                        pb.redirectOutput(outputFile);
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    }
                 } else {
                     pb.inheritIO();
                 }
@@ -158,16 +176,21 @@ public class Main {
                 Process process = pb.start();
                 process.waitFor();
             } else {
-                System.out.println(commandName + ": command not found");
+                System.err.println(commandName + ": command not found");
             }
         }
     }
 
-    private static void resetStdout(PrintStream originalOut) {
+    private static void resetStreams(PrintStream originalOut, PrintStream originalErr) {
         if (System.out != originalOut) {
             System.out.flush();
             System.out.close();
             System.setOut(originalOut);
+        }
+        if (System.err != originalErr) {
+            System.err.flush();
+            System.err.close();
+            System.setErr(originalErr);
         }
     }
 
@@ -194,9 +217,9 @@ public class Main {
                         char next = input.charAt(i + 1);
                         if (next == '"' || next == '\\' || next == '$' || next == '`') {
                             currentToken.append(next);
-                            i++;
+                            i++; 
                         } else {
-                            currentToken.append(c);
+                            currentToken.append(c); 
                         }
                         hasContent = true;
                     } else {
@@ -212,7 +235,7 @@ public class Main {
             } else {
                 if (c == '\\') {
                     if (i + 1 < input.length()) {
-                        i++;
+                        i++; 
                         currentToken.append(input.charAt(i));
                         hasContent = true;
                     }
