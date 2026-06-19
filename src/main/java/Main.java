@@ -59,10 +59,10 @@ public class Main {
             if (commandName.equals("cd")) {
                 if (parts.length > 1) {
                     String path = parts[1];
-                    File directory = new File(path);
+                    File targetDirectory = new File(System.getProperty("user.dir"), path);
 
-                    if (directory.exists() && directory.isDirectory()) {
-                        System.setProperty("user.dir", directory.getAbsolutePath());
+                    if (targetDirectory.exists() && targetDirectory.isDirectory()) {
+                        System.setProperty("user.dir", targetDirectory.getCanonicalPath());
                     } else {
                         System.out.println("cd: " + path + ": No such file or directory");
                     }
