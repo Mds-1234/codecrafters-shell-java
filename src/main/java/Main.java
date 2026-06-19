@@ -32,6 +32,16 @@ public class Main {
                 continue;
             }
 
+            boolean isBackground = false;
+            if (parts.get(parts.size() - 1).equals("&")) {
+                isBackground = true;
+                parts.remove(parts.size() - 1);
+            }
+
+            if (parts.isEmpty()) {
+                continue;
+            }
+
             int redirectIndex = -1;
             boolean isStderrRedirection = false;
             boolean isAppend = false;
@@ -177,7 +187,11 @@ public class Main {
                     }
 
                     Process process = pb.start();
-                    process.waitFor();
+                    if (isBackground) {
+                        System.out.println("[1] " + process.pid());
+                    } else {
+                        process.waitFor();
+                    }
                 } else {
                     System.err.println(commandName + ": command not found");
                 }
