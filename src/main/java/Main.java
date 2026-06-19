@@ -1,4 +1,5 @@
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,16 +34,29 @@ public class Main {
 
             int redirectIndex = -1;
             boolean isStderrRedirection = false;
+            boolean isAppend = false;
 
             for (int i = 0; i < parts.size(); i++) {
                 String part = parts.get(i);
                 if (part.equals(">") || part.equals("1>")) {
                     redirectIndex = i;
                     isStderrRedirection = false;
+                    isAppend = false;
                     break;
                 } else if (part.equals("2>")) {
                     redirectIndex = i;
                     isStderrRedirection = true;
+                    isAppend = false;
+                    break;
+                } else if (part.equals(">>") || part.equals("1>>")) {
+                    redirectIndex = i;
+                    isStderrRedirection = false;
+                    isAppend = true;
+                    break;
+                } else if (part.equals("2>>")) { 
+                    redirectIndex = i;
+                    isStderrRedirection = true;
+                    isAppend = true;
                     break;
                 }
             }
@@ -63,7 +77,8 @@ public class Main {
             String commandName = commandArgs.get(0);
 
             if (outputFile != null) {
-                PrintStream fileStream = new PrintStream(outputFile);
+                FileOutputStream fos = new FileOutputStream(outputFile, isAppend);
+                PrintStream fileStream = new PrintStream(fos);
                 if (isStderrRedirection) {
                     System.setErr(fileStream);
                 } else {
@@ -146,6 +161,7 @@ public class Main {
 
             resetStreams(originalOut, originalErr);
 
+            // Execute external programs
             File executableFile = null;
             for (String path : pathDirs) {
                 File file = new File(path, commandName);
@@ -162,11 +178,18 @@ public class Main {
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
 
                 if (outputFile != null) {
+                    ProcessBuilder.Redirect fileRedirect;
+                    if (isAppend) {
+                        fileRedirect = ProcessBuilder.Redirect.appendTo(outputFile);
+                    } else {
+                        fileRedirect = ProcessBuilder.Redirect.to(outputFile);
+                    }
+
                     if (isStderrRedirection) {
-                        pb.redirectError(outputFile);
+                        pb.redirectError(fileRedirect);
                         pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     } else {
-                        pb.redirectOutput(outputFile);
+                        pb.redirectOutput(fileRedirect);
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
                 } else {
