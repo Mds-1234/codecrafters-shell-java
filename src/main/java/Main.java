@@ -1,3 +1,4 @@
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ public class Main {
 
             if (commandName.equals("type")) {
                 String cmd = parts[1];
-                if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd")) {
+                if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")) {
                     System.out.println(cmd + " is a shell builtin");
                 } else {
                     String foundPath = null;
@@ -50,8 +51,22 @@ public class Main {
                 }
                 continue;
             }
-            if(commandName.equals("pwd")){
+            if (commandName.equals("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
+                continue;
+            }
+
+            if (commandName.equals("cd")) {
+                if (parts.length > 1) {
+                    String path = parts[1];
+                    File directory = new File(path);
+
+                    if (directory.exists() && directory.isDirectory()) {
+                        System.setProperty("user.dir", directory.getAbsolutePath());
+                    } else {
+                        System.out.println("cd: " + path + ": No such file or directory");
+                    }
+                }
                 continue;
             }
 
@@ -66,25 +81,24 @@ public class Main {
 
             if (executableFile != null) {
                 List<String> commandArgs = new ArrayList<>();
-                commandArgs.add(commandName); 
+                commandArgs.add(commandName);
 
                 for (int i = 1; i < parts.length; i++) {
                     commandArgs.add(parts[i]);
                 }
 
                 ProcessBuilder pb = new ProcessBuilder(commandArgs);
-                
+
                 Map<String, String> env = pb.environment();
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
-                
+
                 pb.inheritIO();
                 Process process = pb.start();
                 process.waitFor();
-            } 
-            else{
+            } else {
                 System.out.println(commandName + ": command not found");
             }
         }
-        
+
     }
 }
