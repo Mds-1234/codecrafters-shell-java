@@ -76,7 +76,13 @@ public class Main {
                 pb.inheritIO();
                 Process process = pb.start();
                 process.waitFor();
-            } else {
+            } 
+            
+            if(commandName.equals("pwd")){
+                System.out.println(System.getenv("PATH"));
+            }
+
+            else {
                 System.out.println(commandName + ": command not found");
             }
         }
