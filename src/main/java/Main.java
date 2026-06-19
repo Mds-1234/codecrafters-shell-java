@@ -1,4 +1,3 @@
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -15,7 +14,6 @@ import java.util.Scanner;
 public class Main {
 
     static class Job {
-
         int id;
         Process process;
         String command;
@@ -34,7 +32,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String[] pathDirs = System.getenv("PATH").split(":");
-
+        
         PrintStream originalOut = System.out;
         PrintStream originalErr = System.err;
         InputStream originalIn = System.in;
@@ -44,7 +42,7 @@ public class Main {
 
             System.out.print("$ ");
             System.out.flush();
-
+            
             if (!sc.hasNextLine()) {
                 break;
             }
@@ -54,7 +52,7 @@ public class Main {
             }
 
             if (input.contains("|")) {
-                handlePipelineWithBuiltins(input, pathDirs, originalOut, originalErr, originalIn);
+                handlePipeline(input, pathDirs, originalOut, originalErr, originalIn);
                 continue;
             }
 
@@ -94,7 +92,7 @@ public class Main {
                     isStderrRedirection = false;
                     isAppend = true;
                     break;
-                } else if (part.equals("2>>")) {
+                } else if (part.equals("2>>")) { 
                     redirectIndex = i;
                     isStderrRedirection = true;
                     isAppend = true;
@@ -169,9 +167,7 @@ public class Main {
                     if (!backgroundJobs.isEmpty()) {
                         int maxId = 0;
                         for (Job j : backgroundJobs) {
-                            if (j.id > maxId) {
-                                maxId = j.id;
-                            }
+                            if (j.id > maxId) maxId = j.id;
                         }
                         jobId = maxId + 1;
                     }
@@ -202,9 +198,7 @@ public class Main {
             StringBuilder sb = new StringBuilder();
             for (int i = 1; i < commandArgs.size(); i++) {
                 sb.append(commandArgs.get(i));
-                if (i < commandArgs.size() - 1) {
-                    sb.append(" ");
-                }
+                if (i < commandArgs.size() - 1) sb.append(" ");
             }
             System.out.println(sb.toString());
         } else if (commandName.equals("type")) {
@@ -250,19 +244,44 @@ public class Main {
         }
     }
 
-    private static void handlePipelineWithBuiltins(String input, String[] pathDirs, PrintStream originalOut, PrintStream originalErr, InputStream originalIn) throws Exception {
+    private static void handlePipeline(String input, String[] pathDirs, PrintStream originalOut, PrintStream originalErr, InputStream originalIn) throws Exception {
         String[] pipeParts = input.split("\\|");
         int numCmds = pipeParts.length;
 
+        List<List<String>> parsedCmds = new ArrayList<>();
+        boolean containsBuiltin = false;
+
+        for (String part : pipeParts) {
+            List<String> cmdArgs = parseArguments(part.trim());
+            if (!cmdArgs.isEmpty()) {
+                parsedCmds.add(cmdArgs);
+                if (isBuiltin(cmdArgs.get(0))) {
+                    containsBuiltin = true;
+                }
+            }
+        }
+
+        if (parsedCmds.isEmpty()) return;
+
+        if (!containsBuiltin) {
+            List<ProcessBuilder> builders = new ArrayList<>();
+            for (int i = 0; i < parsedCmds.size(); i++) {
+                ProcessBuilder pb = new ProcessBuilder(parsedCmds.get(i));
+                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                builders.add(pb);
+            }
+            List<Process> processes = ProcessBuilder.startPipeline(builders);
+            for (Process p : processes) {
+                p.waitFor();
+            }
+            return;
+        }
+
         InputStream currentIn = originalIn;
 
-        for (int i = 0; i < numCmds; i++) {
-            List<String> cmdArgs = parseArguments(pipeParts[i].trim());
-            if (cmdArgs.isEmpty()) {
-                continue;
-            }
-
-            boolean isLast = (i == numCmds - 1);
+        for (int i = 0; i < parsedCmds.size(); i++) {
+            List<String> cmdArgs = parsedCmds.get(i);
+            boolean isLast = (i == parsedCmds.size() - 1);
             PipedOutputStream pipedOut = null;
             PipedInputStream pipedIn = null;
 
@@ -277,9 +296,7 @@ public class Main {
             if (isBuiltin(commandName)) {
                 System.setOut(cmdOut);
                 runBuiltin(cmdArgs, pathDirs);
-                if (pipedOut != null) {
-                    pipedOut.close();
-                }
+                if (pipedOut != null) pipedOut.close();
             } else {
                 ProcessBuilder pb = new ProcessBuilder(cmdArgs);
                 if (currentIn != originalIn) {
@@ -307,8 +324,7 @@ public class Main {
                             while ((read = finalIn.read(buffer)) != -1) {
                                 procOut.write(buffer, 0, read);
                             }
-                        } catch (IOException ignored) {
-                        }
+                        } catch (IOException ignored) {}
                     });
                 }
 
@@ -322,8 +338,7 @@ public class Main {
                             while ((read = procIn.read(buffer)) != -1) {
                                 finalPipedOut.write(buffer, 0, read);
                             }
-                        } catch (IOException ignored) {
-                        }
+                        } catch (IOException ignored) {}
                     });
                 }
                 p.waitFor();
@@ -387,9 +402,9 @@ public class Main {
                         char next = input.charAt(i + 1);
                         if (next == '"' || next == '\\' || next == '$' || next == '`') {
                             currentToken.append(next);
-                            i++;
+                            i++; 
                         } else {
-                            currentToken.append(c);
+                            currentToken.append(c); 
                         }
                         hasContent = true;
                     } else {
@@ -405,7 +420,7 @@ public class Main {
             } else {
                 if (c == '\\') {
                     if (i + 1 < input.length()) {
-                        i++;
+                        i++; 
                         currentToken.append(input.charAt(i));
                         hasContent = true;
                     }
