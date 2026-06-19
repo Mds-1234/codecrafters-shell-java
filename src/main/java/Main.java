@@ -22,24 +22,34 @@ public class Main {
                 continue;
             }
 
-            String[] parts = input.split("\\s+");
-            String commandName = parts[0];
+            List<String> parts = parseArguments(input);
+            if (parts.isEmpty()) {
+                continue;
+            }
+            
+            String commandName = parts.get(0);
 
             if (commandName.equals("exit")) {
                 System.exit(0);
             }
 
             if (commandName.equals("echo")) {
-                if (input.length() > 5) {
-                    System.out.println(input.substring(5));
-                } else {
-                    System.out.println();
+                StringBuilder sb = new StringBuilder();
+                for (int i = 1; i < parts.size(); i++) {
+                    sb.append(parts.get(i));
+                    if (i < parts.size() - 1) {
+                        sb.append(" ");
+                    }
                 }
+                System.out.println(sb.toString());
                 continue;
             }
 
             if (commandName.equals("type")) {
-                String cmd = parts[1];
+                if (parts.size() < 2) {
+                    continue;
+                }
+                String cmd = parts.get(1);
                 if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")) {
                     System.out.println(cmd + " is a shell builtin");
                 } else {
@@ -66,8 +76,8 @@ public class Main {
             }
 
             if (commandName.equals("cd")) {
-                if (parts.length > 1) {
-                    String path = parts[1];
+                if (parts.size() > 1) {
+                    String path = parts.get(1);
                     File targetDirectory;
 
                     if (path.startsWith("/")) {
@@ -97,14 +107,7 @@ public class Main {
             }
 
             if (executableFile != null) {
-                List<String> commandArgs = new ArrayList<>();
-                commandArgs.add(commandName);
-
-                for (int i = 1; i < parts.length; i++) {
-                    commandArgs.add(parts[i]);
-                }
-
-                ProcessBuilder pb = new ProcessBuilder(commandArgs);
+                ProcessBuilder pb = new ProcessBuilder(parts);
 
                 Map<String, String> env = pb.environment();
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
@@ -116,5 +119,44 @@ public class Main {
                 System.out.println(commandName + ": command not found");
             }
         }
+    }
+
+    private static List<String> parseArguments(String input) {
+        List<String> tokens = new ArrayList<>();
+        StringBuilder currentToken = new StringBuilder();
+        boolean inSingleQuotes = false;
+        boolean hasContent = false;
+
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+
+            if (inSingleQuotes) {
+                if (c == '\'') {
+                    inSingleQuotes = false;
+                    hasContent = true; 
+                } else {
+                    currentToken.append(c);
+                }
+            } else {
+                if (c == '\'') {
+                    inSingleQuotes = true;
+                    hasContent = true;
+                } else if (Character.isWhitespace(c)) {
+                    if (currentToken.length() > 0 || hasContent) {
+                        tokens.add(currentToken.toString());
+                        currentToken.setLength(0);
+                        hasContent = false;
+                    }
+                } else {
+                    currentToken.append(c);
+                }
+            }
+        }
+
+        if (currentToken.length() > 0 || hasContent) {
+            tokens.add(currentToken.toString());
+        }
+
+        return tokens;
     }
 }
