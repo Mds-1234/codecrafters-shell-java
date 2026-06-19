@@ -86,7 +86,6 @@ public class Main {
                 }
             }
 
-            // Command router using if-else chain
             if (commandName.equals("exit")) {
                 System.exit(0);
             } else if (commandName.equals("echo")) {
