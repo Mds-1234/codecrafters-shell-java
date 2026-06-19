@@ -1,5 +1,7 @@
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,11 @@ public class Main {
             }
             String input = sc.nextLine().trim();
             if (input.isEmpty()) {
+                continue;
+            }
+
+            if (input.contains("|")) {
+                handlePipeline(input, pathDirs);
                 continue;
             }
 
@@ -258,6 +265,38 @@ public class Main {
 
             resetStreams(originalOut, originalErr);
         }
+    }
+
+    private static void handlePipeline(String input, String[] pathDirs) throws Exception {
+        String[] pipeParts = input.split("\\|");
+        if (pipeParts.length < 2) return;
+
+        List<String> cmd1Args = parseArguments(pipeParts[0].trim());
+        List<String> cmd2Args = parseArguments(pipeParts[1].trim());
+
+        if (cmd1Args.isEmpty() || cmd2Args.isEmpty()) return;
+
+        ProcessBuilder pb1 = new ProcessBuilder(cmd1Args);
+        ProcessBuilder pb2 = new ProcessBuilder(cmd2Args);
+
+        pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
+        pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+        Process p1 = pb1.start();
+        Process p2 = pb2.start();
+
+        try (InputStream in = p1.getInputStream(); 
+             OutputStream out = p2.getOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+        }
+
+        p1.waitFor();
+        p2.waitFor();
     }
 
     private static void reapCompletedJobs() {
