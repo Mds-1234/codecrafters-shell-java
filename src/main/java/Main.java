@@ -52,6 +52,7 @@ public class Main {
             }
             if(commandName.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));
+                continue;
             }
 
             File executableFile = null;
