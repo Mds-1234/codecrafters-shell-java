@@ -167,9 +167,17 @@ public class Main {
                     }
                 }
             } else if (commandName.equals("jobs")) {
-                for (Job job : backgroundJobs) {
+                int totalJobs = backgroundJobs.size();
+                for (int i = 0; i < totalJobs; i++) {
+                    Job job = backgroundJobs.get(i);
+                    String marker = " ";
+                    if (i == totalJobs - 1) {
+                        marker = "+";
+                    } else if (i == totalJobs - 2) {
+                        marker = "-";
+                    }
                     String paddedStatus = String.format("%-24s", job.status);
-                    System.out.println("[" + job.id + "] +  " + paddedStatus + job.command + " &");
+                    System.out.println("[" + job.id + "] " + marker + "  " + paddedStatus + job.command + " &");
                 }
             } else {
                 File executableFile = null;
