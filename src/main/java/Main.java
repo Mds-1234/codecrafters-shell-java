@@ -79,7 +79,7 @@ public class Main {
             } 
             
             if(commandName.equals("pwd")){
-                System.out.println(System.getenv("PATH"));
+                System.out.println(System.getProperty("user.dir"));
             }
 
             else {
