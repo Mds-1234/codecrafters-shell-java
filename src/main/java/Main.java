@@ -125,6 +125,7 @@ public class Main {
         List<String> tokens = new ArrayList<>();
         StringBuilder currentToken = new StringBuilder();
         boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
         boolean hasContent = false;
 
         for (int i = 0; i < input.length(); i++) {
@@ -133,13 +134,23 @@ public class Main {
             if (inSingleQuotes) {
                 if (c == '\'') {
                     inSingleQuotes = false;
-                    hasContent = true; 
+                    hasContent = true;
+                } else {
+                    currentToken.append(c);
+                }
+            } else if (inDoubleQuotes) {
+                if (c == '"') {
+                    inDoubleQuotes = false;
+                    hasContent = true;
                 } else {
                     currentToken.append(c);
                 }
             } else {
                 if (c == '\'') {
                     inSingleQuotes = true;
+                    hasContent = true;
+                } else if (c == '"') {
+                    inDoubleQuotes = true;
                     hasContent = true;
                 } else if (Character.isWhitespace(c)) {
                     if (currentToken.length() > 0 || hasContent) {
