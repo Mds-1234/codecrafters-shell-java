@@ -242,7 +242,6 @@ public class Main {
                 }
             }
         } else if (commandName.equals("jobs")) {
-            // Update active state dynamically to capture swift mutations
             for (Job job : backgroundJobs) {
                 boolean isAlive = job.process.isAlive();
                 if (isAlive) {
