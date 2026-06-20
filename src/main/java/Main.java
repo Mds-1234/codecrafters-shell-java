@@ -32,7 +32,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String[] pathDirs = System.getenv("PATH").split(":");
-        
+
         PrintStream originalOut = System.out;
         PrintStream originalErr = System.err;
         InputStream originalIn = System.in;
@@ -42,7 +42,7 @@ public class Main {
 
             System.out.print("$ ");
             System.out.flush();
-            
+
             if (!sc.hasNextLine()) {
                 break;
             }
@@ -92,7 +92,7 @@ public class Main {
                     isStderrRedirection = false;
                     isAppend = true;
                     break;
-                } else if (part.equals("2>>")) { 
+                } else if (part.equals("2>>")) {
                     redirectIndex = i;
                     isStderrRedirection = true;
                     isAppend = true;
@@ -118,7 +118,8 @@ public class Main {
         }
     }
 
-    private static void executeSingleCommand(List<String> commandArgs, boolean isBackground, File outputFile, boolean isStderrRedirection, boolean isAppend, String[] pathDirs) throws Exception {
+    private static void executeSingleCommand(List<String> commandArgs, boolean isBackground, File outputFile,
+            boolean isStderrRedirection, boolean isAppend, String[] pathDirs) throws Exception {
         String commandName = commandArgs.get(0);
 
         if (outputFile != null) {
@@ -149,7 +150,8 @@ public class Main {
                 env.put("PATH", executableFile.getParent() + ":" + System.getenv("PATH"));
 
                 if (outputFile != null) {
-                    ProcessBuilder.Redirect fileRedirect = isAppend ? ProcessBuilder.Redirect.appendTo(outputFile) : ProcessBuilder.Redirect.to(outputFile);
+                    ProcessBuilder.Redirect fileRedirect = isAppend ? ProcessBuilder.Redirect.appendTo(outputFile)
+                            : ProcessBuilder.Redirect.to(outputFile);
                     if (isStderrRedirection) {
                         pb.redirectError(fileRedirect);
                         pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
@@ -167,7 +169,8 @@ public class Main {
                     if (!backgroundJobs.isEmpty()) {
                         int maxId = 0;
                         for (Job j : backgroundJobs) {
-                            if (j.id > maxId) maxId = j.id;
+                            if (j.id > maxId)
+                                maxId = j.id;
                         }
                         jobId = maxId + 1;
                     }
@@ -187,7 +190,8 @@ public class Main {
     }
 
     private static boolean isBuiltin(String cmd) {
-        return cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd") || cmd.equals("jobs");
+        return cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")
+                || cmd.equals("jobs");
     }
 
     private static void runBuiltin(List<String> commandArgs, String[] pathDirs) throws IOException {
@@ -198,7 +202,8 @@ public class Main {
             StringBuilder sb = new StringBuilder();
             for (int i = 1; i < commandArgs.size(); i++) {
                 sb.append(commandArgs.get(i));
-                if (i < commandArgs.size() - 1) sb.append(" ");
+                if (i < commandArgs.size() - 1)
+                    sb.append(" ");
             }
             System.out.println(sb.toString());
         } else if (commandName.equals("type")) {
@@ -227,7 +232,9 @@ public class Main {
         } else if (commandName.equals("cd")) {
             if (commandArgs.size() > 1) {
                 String path = commandArgs.get(1);
-                File targetDirectory = path.startsWith("/") ? new File(path) : path.equals("~") ? new File(System.getenv("HOME")) : new File(System.getProperty("user.dir"), path);
+                File targetDirectory = path.startsWith("/") ? new File(path)
+                        : path.equals("~") ? new File(System.getenv("HOME"))
+                                : new File(System.getProperty("user.dir"), path);
                 if (targetDirectory.exists() && targetDirectory.isDirectory()) {
                     System.setProperty("user.dir", targetDirectory.getCanonicalPath());
                 } else {
@@ -235,17 +242,29 @@ public class Main {
                 }
             }
         } else if (commandName.equals("jobs")) {
+            // Update active state dynamically to capture swift mutations
             for (Job job : backgroundJobs) {
-                if (!job.process.isAlive()) {
+                boolean isAlive = job.process.isAlive();
+                if (isAlive) {
+                    try {
+                        job.process.exitValue();
+                        isAlive = false;
+                    } catch (IllegalThreadStateException e) {
+                        isAlive = true;
+                    }
+                }
+                if (!isAlive) {
                     job.status = "Done";
                 }
             }
+
             int totalJobs = backgroundJobs.size();
             List<Job> remainingJobs = new ArrayList<>();
             for (int i = 0; i < totalJobs; i++) {
                 Job job = backgroundJobs.get(i);
                 String marker = (i == totalJobs - 1) ? "+" : (i == totalJobs - 2) ? "-" : " ";
                 String paddedStatus = String.format("%-24s", job.status);
+
                 if (job.status.equals("Done")) {
                     System.out.println("[" + job.id + "]" + marker + "  " + paddedStatus + job.command);
                 } else {
@@ -257,7 +276,8 @@ public class Main {
         }
     }
 
-    private static void handlePipeline(String input, String[] pathDirs, PrintStream originalOut, PrintStream originalErr, InputStream originalIn) throws Exception {
+    private static void handlePipeline(String input, String[] pathDirs, PrintStream originalOut,
+            PrintStream originalErr, InputStream originalIn) throws Exception {
         String[] pipeParts = input.split("\\|");
         int numCmds = pipeParts.length;
 
@@ -274,7 +294,8 @@ public class Main {
             }
         }
 
-        if (parsedCmds.isEmpty()) return;
+        if (parsedCmds.isEmpty())
+            return;
 
         if (!containsBuiltin) {
             List<ProcessBuilder> builders = new ArrayList<>();
@@ -312,7 +333,8 @@ public class Main {
             if (isBuiltin(commandName)) {
                 System.setOut(cmdOut);
                 runBuiltin(cmdArgs, pathDirs);
-                if (pipedOut != null) pipedOut.close();
+                if (pipedOut != null)
+                    pipedOut.close();
             } else {
                 ProcessBuilder pb = new ProcessBuilder(cmdArgs);
                 if (currentIn != originalIn) {
@@ -340,7 +362,8 @@ public class Main {
                             while ((read = finalIn.read(buffer)) != -1) {
                                 procOut.write(buffer, 0, read);
                             }
-                        } catch (IOException ignored) {}
+                        } catch (IOException ignored) {
+                        }
                     });
                 }
 
@@ -354,7 +377,8 @@ public class Main {
                             while ((read = procIn.read(buffer)) != -1) {
                                 finalPipedOut.write(buffer, 0, read);
                             }
-                        } catch (IOException ignored) {}
+                        } catch (IOException ignored) {
+                        }
                     });
                 }
                 p.waitFor();
@@ -372,7 +396,16 @@ public class Main {
         List<Job> remainingJobs = new ArrayList<>();
         for (int i = 0; i < totalJobs; i++) {
             Job job = backgroundJobs.get(i);
-            if (!job.process.isAlive()) {
+            boolean isAlive = job.process.isAlive();
+            if (isAlive) {
+                try {
+                    job.process.exitValue();
+                    isAlive = false;
+                } catch (IllegalThreadStateException e) {
+                    isAlive = true;
+                }
+            }
+            if (!isAlive) {
                 String marker = (i == totalJobs - 1) ? "+" : (i == totalJobs - 2) ? "-" : " ";
                 System.out.println("[" + job.id + "]" + marker + "  " + String.format("%-24s", "Done") + job.command);
             } else {
@@ -418,9 +451,9 @@ public class Main {
                         char next = input.charAt(i + 1);
                         if (next == '"' || next == '\\' || next == '$' || next == '`') {
                             currentToken.append(next);
-                            i++; 
+                            i++;
                         } else {
-                            currentToken.append(c); 
+                            currentToken.append(c);
                         }
                         hasContent = true;
                     } else {
@@ -436,7 +469,7 @@ public class Main {
             } else {
                 if (c == '\\') {
                     if (i + 1 < input.length()) {
-                        i++; 
+                        i++;
                         currentToken.append(input.charAt(i));
                         hasContent = true;
                     }
